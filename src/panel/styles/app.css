@@ -54,3 +54,15 @@ tr[aria-selected='true'] td { background: var(--bg-sel); }
 .nav .dbname { padding: 6px 12px 2px; color: var(--fg-dim); font-size: 11px; display: flex; justify-content: space-between; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav .store { padding-left: 24px; }
 .idb-table th:first-child, .idb-table td:first-child { width: 30%; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.flags { display: flex; gap: 16px; margin-top: 8px; }
+.flags .check { margin-top: 0; }
+.cookie-table th:nth-child(1), .cookie-table td:nth-child(1) { width: 15%; }
+.cookie-table th:nth-child(3), .cookie-table td:nth-child(3) { width: 13%; }
+.cookie-table th:nth-child(4), .cookie-table td:nth-child(4) { width: 6%; }
+.cookie-table th:nth-child(5), .cookie-table td:nth-child(5) { width: 118px; }
+.cookie-table th:nth-child(6), .cookie-table td:nth-child(6) { width: 56px; }
+.cookie-table th:nth-child(7), .cookie-table td:nth-child(7) { width: 14%; }
+.modal input[type=datetime-local] { color-scheme: dark light; }
+.nav .live { margin-top: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
+.nav .live label { display: flex; gap: 6px; align-items: center; cursor: pointer; }

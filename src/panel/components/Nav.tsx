@@ -1,6 +1,8 @@
 import type { Area } from '../../shared/types';
 import { useAreaRows } from '../stores/selectors';
+import { useCookies } from '../stores/cookies';
 import { useIdb } from '../stores/idb';
+import { useLive } from '../stores/live';
 import { useUi } from '../stores/ui';
 
 const ITEMS: { area: Area; label: string }[] = [
@@ -14,6 +16,8 @@ export function Nav() {
   const rows = useAreaRows();
   const view = useUi((s) => s.view);
   const { dbs, sel } = useIdb();
+  const live = useLive((s) => s.on);
+  const cookieCount = useCookies((s) => s.cookies.length);
   return (
     <nav className="nav">
       <h4>Web storage</h4>
@@ -23,6 +27,9 @@ export function Nav() {
           <span className="count">{rows[i.area].length}</span>
         </button>
       ))}
+      <button aria-current={view === 'cookies'} onClick={() => useUi.getState().setView('cookies')}>
+        <span>Cookies</span><span className="count">{cookieCount}</span>
+      </button>
       <h4>IndexedDB</h4>
       <button aria-current={view === 'idb' && !sel} onClick={() => useUi.getState().setView('idb')}>
         <span>Databases</span><span className="count">{dbs.length}</span>
@@ -38,6 +45,11 @@ export function Nav() {
           ))}
         </div>
       ))}
+      <div className="live">
+        <label title="Watches the page for storage writes. It wraps the page's own Storage and IndexedDB write methods while on.">
+          <input type="checkbox" checked={live} onChange={() => void useLive.getState().toggle()} /> Live updates
+        </label>
+      </div>
     </nav>
   );
 }

@@ -9,7 +9,7 @@ export default defineConfig({
     name: 'OriginScope',
     description:
       "View and manage a site's localStorage, sessionStorage, IndexedDB and cookies from a DevTools panel.",
-    permissions: ['scripting'],
+    permissions: ['scripting', 'cookies'],
     // chrome.scripting (and later chrome.cookies) cannot touch a page without host
     // access; the spike confirmed it. Later hardening: optional per-site grants.
     host_permissions: ['<all_urls>'],

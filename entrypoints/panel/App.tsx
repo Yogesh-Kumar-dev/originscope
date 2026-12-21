@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { Dialogs } from '../../src/panel/components/Dialogs';
 import { ToastHost } from '../../src/panel/components/ToastHost';
+import { useLive } from '../../src/panel/stores/live';
+import { CookiesView } from '../../src/panel/components/CookiesView';
+import { onCookiesChanged } from '../../src/panel/api';
+import { useCookies } from '../../src/panel/stores/cookies';
 import { IdbView } from '../../src/panel/components/IdbView';
 import { useIdb } from '../../src/panel/stores/idb';
 import { Detail } from '../../src/panel/components/Detail';
@@ -25,9 +29,15 @@ export function App() {
     const refresh = () => {
       void useStorage.getState().refresh();
       void useIdb.getState().loadDbs().catch(() => undefined);
+      void useCookies.getState().load();
+      void useLive.getState().reinject();
     };
     refresh();
-    return onNavigated(refresh);
+    // Cookies change on their own (the page, other tabs): refresh shortly after a burst of changes.
+    let t: ReturnType<typeof setTimeout>;
+    const offCookies = onCookiesChanged(() => { clearTimeout(t); t = setTimeout(() => void useCookies.getState().load(), 200); });
+    const offNav = onNavigated(refresh);
+    return () => { clearTimeout(t); offCookies(); offNav(); };
   }, []);
 
   useEffect(() => {
@@ -40,6 +50,8 @@ export function App() {
       <div className="main">
         {view === 'idb' ? (
           <IdbView />
+        ) : view === 'cookies' ? (
+          <CookiesView />
         ) : (
           <>
             <Toolbar />

@@ -9,11 +9,13 @@ export type Dialog =
   | { kind: 'idb-edit'; key: string | null } // key = JSON of the tagged key; null = add
   | { kind: 'idb-delete'; key: string }
   | { kind: 'idb-clear' }
+  | { kind: 'cookie-edit'; id: string | null } // id from cookieId(); null = add
+  | { kind: 'cookie-delete'; id: string }
   | null;
 
 export type Toast = { id: number; message: string; undo?: () => Promise<void>; error?: boolean } | null;
 
-export type View = 'kv' | 'idb';
+export type View = 'kv' | 'idb' | 'cookies';
 
 type UiState = {
   view: View;
