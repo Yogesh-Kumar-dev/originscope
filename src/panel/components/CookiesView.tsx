@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { byteSize, formatBytes } from '../lib/classify';
+import { exportCookies, importCookies } from '../stores/io';
 import { cookieId, useCookies } from '../stores/cookies';
 import { useUi } from '../stores/ui';
 
@@ -26,6 +27,8 @@ export function CookiesView() {
         <span className="meta" style={{ margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 360 }} title={url ?? ''}>{url ?? ''}</span>
         <input placeholder="Filter name, value, domain" value={filter} onChange={(e) => useUi.getState().setFilter(e.target.value)} />
         <button className="btn" disabled={!url} onClick={() => useUi.getState().openDialog({ kind: 'cookie-edit', id: null })}>Add</button>
+        <button className="btn" disabled={!url || cookies.length === 0} onClick={exportCookies}>Export</button>
+        <button className="btn" disabled={!url} onClick={() => void importCookies()}>Import</button>
         <button className="btn" disabled={loading} onClick={() => void useCookies.getState().load()}>{loading ? 'Loading' : 'Refresh'}</button>
       </div>
       <div className="body">

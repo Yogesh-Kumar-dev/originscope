@@ -5,6 +5,7 @@ import { useUi } from '../stores/ui';
 import { prettyValue } from '../lib/classify';
 import { brief, idOf, pretty } from '../lib/tagged';
 import { useIdb } from '../stores/idb';
+import type { ImportPlan } from '../stores/ui';
 import { useUndoable } from '../lib/useUndoable';
 import { type CookieDraft, type SameSite } from '../api';
 import { cookieId, draftOf, useCookies } from '../stores/cookies';
@@ -20,6 +21,7 @@ export function Dialogs() {
     case 'idb-clear': return <IdbConfirm mode="clear" />;
     case 'cookie-edit': return <CookieModal id={dialog.id} />;
     case 'cookie-delete': return <CookieConfirm id={dialog.id} />;
+    case 'import': return <ImportConfirm plan={dialog.plan} />;
   }
 }
 
@@ -265,6 +267,25 @@ function CookieConfirm({ id }: { id: string }) {
       <div className="actions">
         <button className="btn" onClick={close}>Cancel</button>
         <button className="btn danger" autoFocus onClick={() => { if (cookie) void useCookies.getState().remove(cookie); close(); }}>Delete</button>
+      </div>
+    </Shell>
+  );
+}
+
+function ImportConfirm({ plan }: { plan: ImportPlan }) {
+  const close = () => useUi.getState().openDialog(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try { await plan.run(); } finally { close(); }
+  };
+  return (
+    <Shell title={plan.title} onClose={busy ? () => undefined : close}>
+      {plan.lines.map((l, i) => <p key={i} style={{ margin: '6px 0' }}>{l}</p>)}
+      <div className="meta">Imports cannot be undone.</div>
+      <div className="actions">
+        <button className="btn" disabled={busy} onClick={close}>Cancel</button>
+        <button className="btn primary" autoFocus disabled={busy} onClick={() => void run()}>{busy ? 'Importing' : 'Import'}</button>
       </div>
     </Shell>
   );

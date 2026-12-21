@@ -1,3 +1,4 @@
+import { exportWebStorage, importWebStorage } from '../stores/io';
 import { useOrigins } from '../stores/selectors';
 import { useStorage } from '../stores/storage';
 import { useUi } from '../stores/ui';
@@ -26,6 +27,8 @@ export function Toolbar() {
         onChange={(e) => setFilter(e.target.value)}
       />
       <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key: null })}>Add</button>
+      <button className="btn" onClick={exportWebStorage}>Export</button>
+      <button className="btn" onClick={() => void importWebStorage()}>Import</button>
       <button className="btn" onClick={() => void refresh()} disabled={loading}>
         {loading ? 'Loading' : 'Refresh'}
       </button>

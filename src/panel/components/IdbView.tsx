@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { brief, idOf, pretty } from '../lib/tagged';
+import { exportIdb, importIdb } from '../stores/io';
 import { PAGE_SIZE, useIdb } from '../stores/idb';
 import { useUi } from '../stores/ui';
 
@@ -31,6 +32,8 @@ export function IdbView() {
             <button className="btn" disabled={offset === 0 || loading} onClick={() => void useIdb.getState().page(Math.max(0, offset - PAGE_SIZE))}>Prev</button>
             <button className="btn" disabled={to >= total || loading} onClick={() => void useIdb.getState().page(offset + PAGE_SIZE)}>Next</button>
             <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'idb-edit', key: null })}>Add</button>
+            <button className="btn" disabled={total === 0} onClick={() => void exportIdb()}>Export</button>
+            <button className="btn" onClick={() => void importIdb()}>Import</button>
             <button className="btn danger" disabled={total === 0} onClick={() => useUi.getState().openDialog({ kind: 'idb-clear' })}>Clear</button>
           </>
         )}

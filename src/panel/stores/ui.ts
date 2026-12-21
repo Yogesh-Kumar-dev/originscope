@@ -3,6 +3,9 @@ import type { Area } from '../../shared/types';
 
 export type Theme = 'dark' | 'light';
 
+/** What an import will do, shown to the user before anything is written. */
+export type ImportPlan = { title: string; lines: string[]; run: () => Promise<void> };
+
 export type Dialog =
   | { kind: 'edit'; key: string | null } // null key = add
   | { kind: 'delete'; key: string }
@@ -11,6 +14,7 @@ export type Dialog =
   | { kind: 'idb-clear' }
   | { kind: 'cookie-edit'; id: string | null } // id from cookieId(); null = add
   | { kind: 'cookie-delete'; id: string }
+  | { kind: 'import'; plan: ImportPlan }
   | null;
 
 export type Toast = { id: number; message: string; undo?: () => Promise<void>; error?: boolean } | null;
