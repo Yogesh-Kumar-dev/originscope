@@ -1,7 +1,8 @@
 // The panel's only door to the inspected page. UI code calls these functions
 // and never touches chrome.scripting directly, so the calls stay in one place.
 
-import type { Area, FrameStorage } from '../shared/types';
+import type { Area, FrameStorage, IdbDatabase, IdbRecord, Tagged } from '../shared/types';
+import { idbCall } from './page-idb';
 import { readStorage, removeItem, setItem } from './page-fns';
 
 export const inspectedTabId = chrome.devtools.inspectedWindow.tabId;
@@ -36,3 +37,24 @@ export const kvSet = (frameId: number, area: Area, key: string, value: string) =
 
 export const kvRemove = (frameId: number, area: Area, key: string) =>
   runInFrame(frameId, removeItem, [area, key]);
+
+async function idb<T>(frameId: number, req: Record<string, unknown>): Promise<T> {
+  const [res] = await chrome.scripting.executeScript({
+    target: { tabId: inspectedTabId, frameIds: [frameId] },
+    func: idbCall,
+    args: [req],
+  });
+  const r = res?.result as ({ ok: true } & T) | { ok: false; error: string } | undefined;
+  if (!r) throw new Error('The frame did not respond.');
+  if (!r.ok) throw new Error(r.error);
+  return r;
+}
+
+export const idbList = (f: number) => idb<{ databases: IdbDatabase[] }>(f, { op: 'list' });
+export const idbRecords = (f: number, db: string, store: string, offset: number, limit: number) =>
+  idb<{ records: IdbRecord[]; total: number }>(f, { op: 'records', db, store, offset, limit });
+export const idbPut = (f: number, db: string, store: string, value: Tagged, key?: Tagged) =>
+  idb<{ key: Tagged }>(f, { op: 'put', db, store, value, key });
+export const idbDelete = (f: number, db: string, store: string, key: Tagged) =>
+  idb<object>(f, { op: 'delete', db, store, key });
+export const idbClear = (f: number, db: string, store: string) => idb<object>(f, { op: 'clear', db, store });

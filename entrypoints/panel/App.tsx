@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Dialogs } from '../../src/panel/components/Dialogs';
 import { ToastHost } from '../../src/panel/components/ToastHost';
+import { IdbView } from '../../src/panel/components/IdbView';
+import { useIdb } from '../../src/panel/stores/idb';
 import { Detail } from '../../src/panel/components/Detail';
 import { Nav } from '../../src/panel/components/Nav';
 import { StorageTable } from '../../src/panel/components/StorageTable';
@@ -15,11 +17,15 @@ export function App() {
   const theme = useUi((s) => s.theme);
   const status = useStorage((s) => s.status);
   const error = useStorage((s) => s.error);
+  const view = useUi((s) => s.view);
 
   useEffect(() => {
     useUi.getState().setTheme(currentTheme());
     onThemeChange((t) => useUi.getState().setTheme(t));
-    const refresh = () => void useStorage.getState().refresh();
+    const refresh = () => {
+      void useStorage.getState().refresh();
+      void useIdb.getState().loadDbs().catch(() => undefined);
+    };
     refresh();
     return onNavigated(refresh);
   }, []);
@@ -32,13 +38,19 @@ export function App() {
     <div className="app">
       <Nav />
       <div className="main">
-        <Toolbar />
-        <div className="body">
-          <div className="tablewrap">
-            {status === 'error' ? <div className="error">{error}</div> : <StorageTable />}
-          </div>
-          <Detail />
-        </div>
+        {view === 'idb' ? (
+          <IdbView />
+        ) : (
+          <>
+            <Toolbar />
+            <div className="body">
+              <div className="tablewrap">
+                {status === 'error' ? <div className="error">{error}</div> : <StorageTable />}
+              </div>
+              <Detail />
+            </div>
+          </>
+        )}
       </div>
       <Dialogs />
       <ToastHost />

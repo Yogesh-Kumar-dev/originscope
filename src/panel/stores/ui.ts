@@ -6,11 +6,18 @@ export type Theme = 'dark' | 'light';
 export type Dialog =
   | { kind: 'edit'; key: string | null } // null key = add
   | { kind: 'delete'; key: string }
+  | { kind: 'idb-edit'; key: string | null } // key = JSON of the tagged key; null = add
+  | { kind: 'idb-delete'; key: string }
+  | { kind: 'idb-clear' }
   | null;
 
 export type Toast = { id: number; message: string; undo?: () => Promise<void>; error?: boolean } | null;
 
+export type View = 'kv' | 'idb';
+
 type UiState = {
+  view: View;
+  setView: (v: View) => void;
   dialog: Dialog;
   toast: Toast;
   openDialog: (d: Dialog) => void;
@@ -29,6 +36,8 @@ type UiState = {
 
 let toastId = 0;
 export const useUi = create<UiState>()((set) => ({
+  view: 'kv',
+  setView: (view) => set({ view, selectedKey: null }),
   dialog: null,
   toast: null,
   openDialog: (dialog) => set({ dialog }),
@@ -40,7 +49,7 @@ export const useUi = create<UiState>()((set) => ({
   filter: '',
   setTheme: (theme) => set({ theme }),
   setOrigin: (origin) => set({ origin, selectedKey: null }),
-  setArea: (area) => set({ area, selectedKey: null }),
+  setArea: (area) => set({ area, view: 'kv', selectedKey: null }),
   select: (selectedKey) => set({ selectedKey }),
   setFilter: (filter) => set({ filter }),
 }));

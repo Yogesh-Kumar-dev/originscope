@@ -20,3 +20,18 @@ export type KvRow = {
   type: ValueType;
   size: number; // bytes, UTF-8
 };
+
+// ---- IndexedDB (values are tagged JSON, see page-idb.ts) ----
+
+export type Tagged = unknown;
+
+export type IdbIndex = { name: string; keyPath: string | string[]; unique: boolean; multiEntry: boolean };
+export type IdbStore = {
+  name: string;
+  keyPath: string | string[] | null;
+  autoIncrement: boolean;
+  count: number;
+  indexes: IdbIndex[];
+};
+export type IdbDatabase = { name: string; version: number; stores: IdbStore[] };
+export type IdbRecord = { key: Tagged; value: Tagged; readOnly: boolean };

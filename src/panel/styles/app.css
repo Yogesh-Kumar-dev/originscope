@@ -42,10 +42,14 @@ tr[aria-selected='true'] td { background: var(--bg-sel); }
 .modal { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px; width: min(560px, 92vw); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
 .modal h3 { margin: 0 0 10px; font-size: 14px; }
 .modal label { display: block; margin-top: 8px; color: var(--fg-dim); }
-.modal input:not([type=checkbox]), .modal textarea { display: block; width: 100%; margin-top: 3px; background: var(--code); border: 1px solid var(--border); border-radius: 3px; padding: 5px 7px; font: 12px ui-monospace, monospace; }
+.modal input:not([type=checkbox]), .modal textarea, .modal select { display: block; width: 100%; margin-top: 3px; background: var(--code); border: 1px solid var(--border); border-radius: 3px; padding: 5px 7px; font: 12px ui-monospace, monospace; }
 .modal textarea { resize: vertical; }
 .modal .check { display: flex; gap: 6px; align-items: center; }
 .error-text { color: var(--danger); margin-top: 4px; }
 .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--bg-alt); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,.4); z-index: 20; }
 .toast.bad { border-color: var(--danger); }
 .link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+.idb { display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; }
+.nav .dbname { padding: 6px 12px 2px; color: var(--fg-dim); font-size: 11px; display: flex; justify-content: space-between; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .store { padding-left: 24px; }
+.idb-table th:first-child, .idb-table td:first-child { width: 30%; }
