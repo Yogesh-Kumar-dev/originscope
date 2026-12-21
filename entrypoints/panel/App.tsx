@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Dialogs } from '../../src/panel/components/Dialogs';
 import { ToastHost } from '../../src/panel/components/ToastHost';
 import { useLive } from '../../src/panel/stores/live';
+import { ClipboardView } from '../../src/panel/components/ClipboardView';
+import { useClipboard } from '../../src/panel/stores/clipboard';
 import { CookiesView } from '../../src/panel/components/CookiesView';
 import { onCookiesChanged } from '../../src/panel/api';
 import { useCookies } from '../../src/panel/stores/cookies';
@@ -31,6 +33,7 @@ export function App() {
       void useIdb.getState().loadDbs().catch(() => undefined);
       void useCookies.getState().load();
       void useLive.getState().reinject();
+      void useClipboard.getState().reinject();
     };
     refresh();
     // Cookies change on their own (the page, other tabs): refresh shortly after a burst of changes.
@@ -52,6 +55,8 @@ export function App() {
           <IdbView />
         ) : view === 'cookies' ? (
           <CookiesView />
+        ) : view === 'clipboard' ? (
+          <ClipboardView />
         ) : (
           <>
             <Toolbar />

@@ -154,3 +154,34 @@ export function onLiveChange(token: string, cb: (kind: 'storage' | 'idb') => voi
   chrome.runtime.onMessage.addListener(h);
   return () => chrome.runtime.onMessage.removeListener(h);
 }
+
+// ---- Clipboard history ----
+
+import { installClipMain, installClipRelay, removeClip } from './page-clip';
+
+export type ClipMessage = { text: string; truncated: boolean; source: 'copy' | 'cut' | 'api'; href: string };
+
+export async function clipStart(token: string) {
+  await injectAll('MAIN', installClipMain, [token]);
+  await injectAll('ISOLATED', installClipRelay, [token]);
+}
+
+export async function clipStop() {
+  await injectAll('MAIN', removeClip, []);
+  await injectAll('ISOLATED', removeClip, []);
+}
+
+export function onClipboard(token: string, cb: (m: ClipMessage) => void): () => void {
+  const h = (msg: any, sender: chrome.runtime.MessageSender) => {
+    if (sender.id !== chrome.runtime.id || sender.tab?.id !== inspectedTabId) return;
+    if (msg?.type !== 'originscope:clip' || msg.token !== token || typeof msg.text !== 'string') return;
+    cb({
+      text: msg.text.slice(0, 20000), // never trust the size the page claims
+      truncated: msg.truncated === true,
+      source: msg.source === 'cut' || msg.source === 'api' ? msg.source : 'copy',
+      href: typeof msg.href === 'string' ? msg.href : '',
+    });
+  };
+  chrome.runtime.onMessage.addListener(h);
+  return () => chrome.runtime.onMessage.removeListener(h);
+}

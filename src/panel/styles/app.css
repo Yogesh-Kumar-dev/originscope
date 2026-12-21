@@ -66,3 +66,8 @@ tr[aria-selected='true'] td { background: var(--bg-sel); }
 .modal input[type=datetime-local] { color-scheme: dark light; }
 .nav .live { margin-top: 12px; padding: 8px 12px; border-top: 1px solid var(--border); }
 .nav .live label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.optin { padding: 24px; max-width: 560px; }
+.optin h3 { margin: 0 0 8px; font-size: 14px; }
+.optin li { margin: 6px 0; color: var(--fg-dim); }
+.clip-table th:nth-child(1), .clip-table td:nth-child(1) { width: 84px; }
+.clip-table th:nth-child(3), .clip-table td:nth-child(3) { width: 60px; }

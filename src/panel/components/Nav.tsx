@@ -1,5 +1,6 @@
 import type { Area } from '../../shared/types';
 import { useAreaRows } from '../stores/selectors';
+import { useClipboard } from '../stores/clipboard';
 import { useCookies } from '../stores/cookies';
 import { useIdb } from '../stores/idb';
 import { useLive } from '../stores/live';
@@ -16,6 +17,7 @@ export function Nav() {
   const rows = useAreaRows();
   const view = useUi((s) => s.view);
   const { dbs, sel } = useIdb();
+  const clip = useClipboard((s) => s.on ? s.items.length : null);
   const live = useLive((s) => s.on);
   const cookieCount = useCookies((s) => s.cookies.length);
   return (
@@ -45,6 +47,10 @@ export function Nav() {
           ))}
         </div>
       ))}
+      <h4>Tools</h4>
+      <button aria-current={view === 'clipboard'} onClick={() => useUi.getState().setView('clipboard')}>
+        <span>Clipboard history</span><span className="count">{clip === null ? 'off' : clip}</span>
+      </button>
       <div className="live">
         <label title="Watches the page for storage writes. It wraps the page's own Storage and IndexedDB write methods while on.">
           <input type="checkbox" checked={live} onChange={() => void useLive.getState().toggle()} /> Live updates
