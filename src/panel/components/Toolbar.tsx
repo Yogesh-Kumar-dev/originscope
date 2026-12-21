@@ -25,6 +25,7 @@ export function Toolbar() {
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
       />
+      <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key: null })}>Add</button>
       <button className="btn" onClick={() => void refresh()} disabled={loading}>
         {loading ? 'Loading' : 'Refresh'}
       </button>

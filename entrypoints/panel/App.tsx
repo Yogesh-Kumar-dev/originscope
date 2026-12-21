@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { Dialogs } from '../../src/panel/components/Dialogs';
+import { ToastHost } from '../../src/panel/components/ToastHost';
 import { Detail } from '../../src/panel/components/Detail';
 import { Nav } from '../../src/panel/components/Nav';
 import { StorageTable } from '../../src/panel/components/StorageTable';
@@ -38,6 +40,8 @@ export function App() {
           <Detail />
         </div>
       </div>
+      <Dialogs />
+      <ToastHost />
     </div>
   );
 }

@@ -11,6 +11,10 @@ export function Detail() {
   return (
     <aside className="detail">
       <h3>{row.key}</h3>
+      <div className="actions left">
+        <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key: row.key })}>Edit</button>
+        <button className="btn danger" onClick={() => useUi.getState().openDialog({ kind: 'delete', key: row.key })}>Delete</button>
+      </div>
       <div className="meta">{row.type} · {formatBytes(row.size)}</div>
       <pre>{prettyValue(row.value, row.type)}</pre>
     </aside>

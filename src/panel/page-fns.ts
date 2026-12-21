@@ -23,3 +23,22 @@ export function readStorage() {
     };
   }
 }
+
+export function setItem(area: 'local' | 'session', key: string, value: string) {
+  try {
+    (area === 'local' ? localStorage : sessionStorage).setItem(key, value);
+    return { ok: true as const };
+  } catch (e) {
+    // QuotaExceededError or SecurityError
+    return { ok: false as const, error: String(e) };
+  }
+}
+
+export function removeItem(area: 'local' | 'session', key: string) {
+  try {
+    (area === 'local' ? localStorage : sessionStorage).removeItem(key);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, error: String(e) };
+  }
+}
