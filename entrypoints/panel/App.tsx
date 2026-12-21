@@ -10,6 +10,8 @@ import { useCookies } from '../../src/panel/stores/cookies';
 import { IdbView } from '../../src/panel/components/IdbView';
 import { useIdb } from '../../src/panel/stores/idb';
 import { Detail } from '../../src/panel/components/Detail';
+import { SiteView } from '../../src/panel/components/SiteView';
+import { useSite } from '../../src/panel/stores/site';
 import { Nav } from '../../src/panel/components/Nav';
 import { StorageTable } from '../../src/panel/components/StorageTable';
 import { Toolbar } from '../../src/panel/components/Toolbar';
@@ -33,6 +35,7 @@ export function App() {
       void useStorage.getState().refresh().then(() => {
         void useIdb.getState().loadDbs();
         void useCookies.getState().load();
+        void useSite.getState().load();
       });
       void useLive.getState().reinject();
       void useClipboard.getState().reinject();
@@ -59,6 +62,8 @@ export function App() {
           <CookiesView />
         ) : view === 'clipboard' ? (
           <ClipboardView />
+        ) : view === 'site' ? (
+          <SiteView />
         ) : (
           <>
             <Toolbar />

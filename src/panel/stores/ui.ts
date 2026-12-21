@@ -19,7 +19,7 @@ export type Dialog =
 
 export type Toast = { id: number; message: string; undo?: () => Promise<void>; error?: boolean } | null;
 
-export type View = 'kv' | 'idb' | 'cookies' | 'clipboard';
+export type View = 'kv' | 'idb' | 'cookies' | 'clipboard' | 'site';
 
 type UiState = {
   view: View;

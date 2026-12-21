@@ -1,9 +1,9 @@
 // The panel's only door to the inspected page. UI code calls these functions
 // and never touches chrome.scripting directly, so the calls stay in one place.
 
-import type { Area, FrameStorage, IdbDatabase, IdbRecord, Tagged } from '../shared/types';
+import type { Area, FrameStorage, IdbDatabase, IdbRecord, SiteInfo, Tagged } from '../shared/types';
 import { idbCall } from './page-idb';
-import { readStorage, removeItem, setItem } from './page-fns';
+import { readStorage, removeItem, setItem, siteInfo } from './page-fns';
 
 export const inspectedTabId = chrome.devtools.inspectedWindow.tabId;
 
@@ -17,6 +17,16 @@ export async function readAllFrames(tabId = inspectedTabId): Promise<FrameStorag
     frameId: r.frameId,
     ...(r.result as Omit<FrameStorage, 'frameId'>),
   }));
+}
+
+/** Page facts and non-web-storage data (quota, service workers, caches) for one frame. */
+export async function readSiteInfo(frameId: number): Promise<SiteInfo> {
+  const [res] = await chrome.scripting.executeScript({
+    target: { tabId: inspectedTabId, frameIds: [frameId] },
+    func: siteInfo,
+  });
+  if (!res?.result) throw new Error('The frame did not respond.');
+  return res.result as SiteInfo;
 }
 
 type Result = { ok: true } | { ok: false; error: string };

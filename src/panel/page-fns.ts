@@ -42,3 +42,63 @@ export function removeItem(area: 'local' | 'session', key: string) {
     return { ok: false as const, error: String(e) };
   }
 }
+
+/** Facts about the page and what it stores beyond web storage. Every probe is guarded:
+ *  a sandboxed frame or an old browser fails one field, not the whole call. */
+export async function siteInfo() {
+  const errors: string[] = [];
+  const guard = async <T>(name: string, fn: () => T | Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await fn();
+    } catch (e) {
+      errors.push(name + ': ' + String(e));
+      return fallback;
+    }
+  };
+  const est = await guard('storage estimate', async () => {
+    const e = (await navigator.storage.estimate()) as StorageEstimate & { usageDetails?: Record<string, number> };
+    return { usage: e.usage ?? null, quota: e.quota ?? null, usageDetails: e.usageDetails ?? null };
+  }, { usage: null, quota: null, usageDetails: null as Record<string, number> | null });
+  const persisted = await guard<boolean | null>('persisted', () => navigator.storage.persisted(), null);
+  const serviceWorkers = await guard('service workers', async () => {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    return regs.map((r) => {
+      const w = r.active || r.waiting || r.installing;
+      return { scope: r.scope, scriptURL: w ? w.scriptURL : '', state: w ? w.state : 'none', waiting: !!r.waiting };
+    });
+  }, null as { scope: string; scriptURL: string; state: string; waiting: boolean }[] | null);
+  const cacheList = await guard('cache storage', async () => {
+    const names = await caches.keys();
+    const out: { name: string; entries: number }[] = [];
+    for (const name of names) {
+      const c = await caches.open(name);
+      out.push({ name, entries: (await c.keys()).length });
+    }
+    return out;
+  }, null as { name: string; entries: number }[] | null);
+  const jsCookies = await guard<number | null>('document.cookie', () => (document.cookie ? document.cookie.split('; ').length : 0), null);
+  const link = document.querySelector('link[rel~="manifest"]') as HTMLLinkElement | null;
+  return {
+    title: document.title,
+    href: location.href,
+    origin: location.origin,
+    protocol: location.protocol,
+    isSecureContext: window.isSecureContext,
+    crossOriginIsolated: window.crossOriginIsolated,
+    isTopFrame: window === window.top,
+    referrer: document.referrer,
+    readyState: document.readyState,
+    charset: document.characterSet,
+    contentType: document.contentType,
+    lang: document.documentElement.lang,
+    manifest: link ? link.href : null,
+    jsVisibleCookies: jsCookies,
+    usage: est.usage,
+    quota: est.quota,
+    usageDetails: est.usageDetails,
+    persisted,
+    serviceWorkers,
+    caches: cacheList,
+    errors,
+  };
+}

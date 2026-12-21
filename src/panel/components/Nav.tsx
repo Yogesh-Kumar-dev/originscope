@@ -4,7 +4,9 @@ import { useClipboard } from '../stores/clipboard';
 import { useCookies } from '../stores/cookies';
 import { useIdb } from '../stores/idb';
 import { useLive } from '../stores/live';
+import { useSite } from '../stores/site';
 import { useUi } from '../stores/ui';
+import { UsageBar } from './SiteView';
 
 const ITEMS: { area: Area; label: string }[] = [
   { area: 'local', label: 'Local Storage' },
@@ -20,8 +22,13 @@ export function Nav() {
   const clip = useClipboard((s) => s.on ? s.items.length : null);
   const live = useLive((s) => s.on);
   const cookieCount = useCookies((s) => s.cookies.length);
+  const site = useSite((s) => s.info);
   return (
     <nav className="nav">
+      <button className="sitecard" aria-current={view === 'site'} onClick={() => useUi.getState().setView('site')} title={site?.href}>
+        <span className="host">{site ? `${site.isSecureContext ? 'Secure' : 'Not secure'} · ${site.origin.replace(/^https?:\/\//, '')}` : 'Site info'}</span>
+        {site && <UsageBar usage={site.usage} quota={site.quota} />}
+      </button>
       <h4>Web storage</h4>
       {ITEMS.map((i) => (
         <button key={i.area} aria-current={view === 'kv' && area === i.area} onClick={() => setArea(i.area)}>

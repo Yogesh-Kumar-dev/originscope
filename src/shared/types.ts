@@ -35,3 +35,29 @@ export type IdbStore = {
 };
 export type IdbDatabase = { name: string; version: number; stores: IdbStore[] };
 export type IdbRecord = { key: Tagged; value: Tagged; readOnly: boolean };
+
+// ---- Site info (see siteInfo in page-fns.ts) ----
+
+export type SiteInfo = {
+  title: string;
+  href: string;
+  origin: string;
+  protocol: string;
+  isSecureContext: boolean;
+  crossOriginIsolated: boolean;
+  isTopFrame: boolean;
+  referrer: string;
+  readyState: string;
+  charset: string;
+  contentType: string;
+  lang: string;
+  manifest: string | null;
+  jsVisibleCookies: number | null;
+  usage: number | null; // bytes, from navigator.storage.estimate()
+  quota: number | null;
+  usageDetails: Record<string, number> | null; // Chrome only: indexedDB, caches, serviceWorkerRegistrations
+  persisted: boolean | null;
+  serviceWorkers: { scope: string; scriptURL: string; state: string; waiting: boolean }[] | null;
+  caches: { name: string; entries: number }[] | null;
+  errors: string[];
+};
