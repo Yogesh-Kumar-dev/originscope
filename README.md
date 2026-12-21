@@ -7,9 +7,11 @@ sessionStorage, IndexedDB and cookies, plus an opt-in clipboard history.
 
 ## Install (from source)
 
+Requires Node.js 22 or newer and [pnpm](https://pnpm.io/installation).
+
 ```bash
-npm install
-npm run build
+pnpm install
+pnpm build
 ```
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
