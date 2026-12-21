@@ -1,9 +1,37 @@
 # OriginScope
 
-A Chrome DevTools panel to view, edit, import and export a site's localStorage,
-sessionStorage, IndexedDB and cookies, plus an opt-in clipboard history.
+A Chrome DevTools panel to view, edit, import and export a site's **localStorage**,
+**sessionStorage**, **IndexedDB** and **cookies**, with an opt-in **clipboard history**.
+Open DevTools on any page and pick the **OriginScope** tab.
 
-> Status: early scaffold. The panel loads; storage features are being built.
+It started as a learning project about how Chrome extensions are built, and it is meant to be
+read as much as used: the code is small, typed and commented where the browser forces odd choices.
+
+![Web storage](docs/screenshots/web-storage.png)
+
+*Screenshots use sample data, rendered with a stand-in for the extension APIs.*
+
+## Features
+
+- **Web storage**: browse localStorage and sessionStorage per origin, including iframes. Sort, filter,
+  see the detected type (string, JSON, array, number, boolean, JWT) and size, add, edit, rename, delete.
+  Edits happen in a modal with JSON validation; deletes ask first and offer undo.
+- **IndexedDB**: databases, object stores, key paths and indexes. Records are paged and shown as
+  *tagged JSON* so values JSON cannot express stay visible and editable: `Date`, `Map`, `Set`, `RegExp`,
+  `BigInt`, `NaN`, `-0`, typed arrays, `Blob`/`File` (up to 1 MB), and cyclic or shared objects.
+  Add with a String, Number or Auto-increment key, edit, delete with undo, clear a store.
+- **Cookies**: every cookie the page would send, `HttpOnly` ones included. Edit value, domain, path,
+  expiry, `Secure`, `HttpOnly` and `SameSite`. The table updates when cookies change.
+- **Live updates** (opt-in): the tables follow the page as it writes to storage.
+- **Clipboard history** (opt-in): the last 50 things the page copied or cut, kept in memory only.
+- **Import and export** as JSON for each view, with a preview of what will change before anything is written.
+- Follows the DevTools light or dark theme. Undo and redo (Ctrl or Cmd+Z) work inside the edit fields.
+
+| IndexedDB | Cookies |
+| --- | --- |
+| ![IndexedDB](docs/screenshots/indexeddb.png) | ![Cookies](docs/screenshots/cookies.png) |
+| **Edit modal** | **Clipboard history** |
+| ![Edit modal](docs/screenshots/edit-modal.png) | ![Clipboard history](docs/screenshots/clipboard.png) |
 
 ## Install (from source)
 
@@ -16,19 +44,65 @@ pnpm build
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Choose **Load unpacked** and select `.output/chrome-mv3`.
-3. Open DevTools on any page and pick the **OriginScope** tab.
+3. Open DevTools (F12) on any page and pick the **OriginScope** tab.
 
-## Permissions
+It is not on the Chrome Web Store. For development, `pnpm dev` rebuilds on every change; load
+`.output/chrome-mv3-dev` once and reload the panel after edits.
 
-OriginScope asks for access to all sites because a storage inspector has to
-read whichever site you are inspecting. Chrome shows this as "read and change
-all your data on all websites". Nothing leaves your device: no network calls,
-no analytics, no remote code.
+## Permissions and privacy
 
-## Privacy
+| Permission | Why |
+| --- | --- |
+| `scripting` + access to all sites | Reading and writing a page's storage means running a small function inside that page. Chrome refuses that without host access, so the manifest asks for all sites. Chrome shows this as "read and change all your data on all websites". |
+| `cookies` | `chrome.cookies` is how httpOnly cookies are read and edited. |
+| `devtools_page` | To add the panel. |
 
-Exports can contain tokens and personal data. Treat exported files like
-passwords.
+Nothing leaves your device: there are no network calls, no analytics and no remote code. The extension
+only runs code in a page while its DevTools panel is open. (Live updates and clipboard history leave small
+wrappers in the page until it reloads; with the panel closed they do nothing.)
+
+- **Exports can contain tokens and personal data.** Treat the files like passwords.
+- **Live updates** work by wrapping the page's own `Storage` and IndexedDB write methods. The originals
+  always run unchanged. It is off by default.
+- **Clipboard history** records text the *page* copies or cuts. It never reads your system clipboard, skips
+  password fields, and is forgotten when you stop it or close DevTools. It is off by default.
+- Anything a page tells the panel (change hints, clipboard text) is treated as untrusted: the panel checks
+  who sent it, re-reads data through its own calls, and shows text as plain text.
+
+## Known limits
+
+- Live updates miss direct property assignment (`localStorage.foo = 'x'`) and iframes created after it was turned on.
+- IndexedDB records holding a `Blob` over 1 MB are read-only here; they are left out of exports.
+- Paging uses an offset, so very deep pages of very large stores are slow.
+- Chrome only. Firefox is not supported.
+
+## How it works
+
+The panel is an ordinary React page. To reach a page's storage it calls `chrome.scripting.executeScript`
+with a function that runs inside the page, so those functions (`src/panel/page-*.ts`) are written to be
+self-contained: no imports, no outside variables, because Chrome sends them as text.
+Cookies come from `chrome.cookies` directly. There is no background service worker.
+
+```
+entrypoints/devtools   registers the panel
+entrypoints/panel      the React app
+src/panel/api.ts       the only module that talks to chrome.*
+src/panel/page-*.ts    functions injected into the inspected page
+src/panel/stores/      Zustand state and actions
+src/panel/components/  views and dialogs
+tests/                 Vitest
+```
+
+Built with [WXT](https://wxt.dev), React, TypeScript, Zustand and TanStack Table.
+
+## Development
+
+```bash
+pnpm dev        # rebuilds on change
+pnpm test       # unit tests (value classifier, file formats, IndexedDB and the serializer)
+pnpm compile    # type check
+pnpm zip        # .output/originscope-<version>-chrome.zip
+```
 
 ## License
 
