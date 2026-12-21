@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { bumpCounterInTopFrame, evalInPage, inspectedTabId, readAllFrames } from '../../src/panel/api';
+import {
+  bumpCounterInTopFrame,
+  evalInPage,
+  grantedPermissions,
+  inspectedTabId,
+  readAllFrames,
+} from '../../src/panel/api';
 
 type Test = { name: string; run: () => Promise<unknown> };
 
@@ -16,6 +22,10 @@ const tests: Test[] = [
   {
     name: 'D. Isolated-world counter (rises on each press until the page reloads)',
     run: () => bumpCounterInTopFrame(),
+  },
+  {
+    name: 'F. Permissions this build actually has',
+    run: () => grantedPermissions(),
   },
 ];
 

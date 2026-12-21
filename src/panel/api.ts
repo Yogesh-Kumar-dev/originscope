@@ -34,3 +34,13 @@ export function evalInPage(expr: string): Promise<unknown> {
     );
   });
 }
+
+/** Spike: what the running extension has really been granted. */
+export async function grantedPermissions() {
+  const m = chrome.runtime.getManifest();
+  return {
+    manifestPermissions: m.permissions,
+    manifestHostPermissions: m.host_permissions,
+    granted: await chrome.permissions.getAll(),
+  };
+}

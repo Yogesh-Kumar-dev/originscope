@@ -10,6 +10,7 @@ export default defineConfig({
     description:
       "View and manage a site's localStorage, sessionStorage, IndexedDB and cookies from a DevTools panel.",
     permissions: ['scripting'],
-    host_permissions: ['<all_urls>'],
+    // Left out on purpose while we test whether chrome.scripting works from a
+    // DevTools panel without all-sites access. Add '<all_urls>' back if it does not.
   },
 });
