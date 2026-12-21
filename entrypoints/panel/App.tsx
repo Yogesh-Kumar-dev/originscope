@@ -29,9 +29,11 @@ export function App() {
     useUi.getState().setTheme(currentTheme());
     onThemeChange((t) => useUi.getState().setTheme(t));
     const refresh = () => {
-      void useStorage.getState().refresh();
-      void useIdb.getState().loadDbs().catch(() => undefined);
-      void useCookies.getState().load();
+      // IndexedDB and cookies need the frame list (which origin, which URL), so they wait for it.
+      void useStorage.getState().refresh().then(() => {
+        void useIdb.getState().loadDbs();
+        void useCookies.getState().load();
+      });
       void useLive.getState().reinject();
       void useClipboard.getState().reinject();
     };
