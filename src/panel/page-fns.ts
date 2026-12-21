@@ -13,6 +13,7 @@ export function readStorage() {
       session: dump(sessionStorage),
     };
   } catch (e) {
+    // Sandboxed or opaque-origin frames throw a SecurityError here.
     return {
       origin: location.origin,
       href: location.href,
@@ -21,11 +22,4 @@ export function readStorage() {
       error: String(e),
     };
   }
-}
-
-// Spike check: globals in the extension's isolated world survive between calls.
-export function bumpCounter() {
-  const g = globalThis as unknown as { __originscopeSpike?: number };
-  g.__originscopeSpike = (g.__originscopeSpike ?? 0) + 1;
-  return g.__originscopeSpike;
 }

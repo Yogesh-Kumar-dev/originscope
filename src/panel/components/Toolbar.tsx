@@ -1,0 +1,33 @@
+import { useOrigins } from '../stores/selectors';
+import { useStorage } from '../stores/storage';
+import { useUi } from '../stores/ui';
+
+export function Toolbar() {
+  const origins = useOrigins();
+  const origin = useUi((s) => s.origin);
+  const setOrigin = useUi((s) => s.setOrigin);
+  const filter = useUi((s) => s.filter);
+  const setFilter = useUi((s) => s.setFilter);
+  const refresh = useStorage((s) => s.refresh);
+  const loading = useStorage((s) => s.status === 'loading');
+  return (
+    <div className="toolbar">
+      <select value={origin ?? ''} onChange={(e) => setOrigin(e.target.value)} aria-label="Origin">
+        {origins.map((o) => (
+          <option key={o.origin} value={o.origin}>
+            {o.origin}
+            {o.main ? '' : ' (frame)'}
+          </option>
+        ))}
+      </select>
+      <input
+        placeholder="Filter keys and values"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      <button className="btn" onClick={() => void refresh()} disabled={loading}>
+        {loading ? 'Loading' : 'Refresh'}
+      </button>
+    </div>
+  );
+}
