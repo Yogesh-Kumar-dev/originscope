@@ -1,17 +1,18 @@
-import { copyBack, useClipboard } from '../stores/clipboard';
+import { Fragment } from 'react';
+import { useClipboard } from '../stores/clipboard';
+import { Detail } from './Detail';
 
 const when = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 export function ClipboardView() {
   const { on, paused, items, selectedId } = useClipboard();
-  const sel = items.find((i) => i.id === selectedId);
 
   if (!on) {
     return (
       <div className="idb">
         <div className="toolbar"><strong>Clipboard history</strong></div>
-        <div className="body" style={{ gridTemplateColumns: '1fr' }}>
+        <div className="body">
           <div className="optin">
             <h3>Record what this page copies</h3>
             <p>While this panel is open, OriginScope notes text that you copy or cut on the inspected page and keeps the last 50 entries here.</p>
@@ -43,30 +44,27 @@ export function ClipboardView() {
             <table className="clip-table">
               <thead><tr><th>Time</th><th>Text</th><th>Via</th></tr></thead>
               <tbody>
-                {items.map((i) => (
-                  <tr key={i.id} aria-selected={i.id === selectedId} onClick={() => useClipboard.getState().select(i.id)}>
-                    <td>{when(i.time)}</td>
-                    <td>{oneLine(i.text)}</td>
-                    <td>{i.source === 'api' ? 'button' : i.source}</td>
-                  </tr>
-                ))}
+                {items.map((i) => {
+                  const open = i.id === selectedId;
+                  return (
+                    <Fragment key={i.id}>
+                      <tr aria-selected={open} onClick={() => useClipboard.getState().select(open ? null : i.id)}>
+                        <td>{when(i.time)}</td>
+                        <td>{oneLine(i.text)}</td>
+                        <td>{i.source === 'api' ? 'button' : i.source}</td>
+                      </tr>
+                      {open && (
+                        <Detail cols={3} text={i.text} meta={`${i.text.length} characters${i.truncated ? ' (cut off at 20,000)' : ''} · ${i.href}`}>
+                          <button className="btn danger" onClick={() => useClipboard.getState().remove(i.id)}>Remove</button>
+                        </Detail>
+                      )}
+                    </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           )}
         </div>
-        <aside className="detail">
-          {!sel ? <div className="empty">Select an entry to see the full text.</div> : (
-            <>
-              <h3>{when(sel.time)}</h3>
-              <div className="actions left">
-                <button className="btn" onClick={() => void copyBack(sel.text)}>Copy again</button>
-                <button className="btn danger" onClick={() => useClipboard.getState().remove(sel.id)}>Remove</button>
-              </div>
-              <div className="meta">{sel.text.length} characters{sel.truncated ? ' (cut off at 20,000)' : ''} · {sel.href}</div>
-              <pre>{sel.text}</pre>
-            </>
-          )}
-        </aside>
       </div>
     </div>
   );

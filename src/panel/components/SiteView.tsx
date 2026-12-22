@@ -41,6 +41,7 @@ export function UsageBar({ usage, quota }: { usage: number | null; quota: number
 export function SiteView() {
   const { info, loading, error } = useSite();
   const frames = useStorage((s) => s.frames);
+  const storageError = useStorage((s) => (s.status === 'error' ? s.error : null));
   const rows = useAreaRows();
   const cookies = useCookies((s) => s.cookies);
   const dbs = useIdb((s) => s.dbs);
@@ -61,8 +62,8 @@ export function SiteView() {
         <button className="btn" onClick={() => void useSite.getState().load()} disabled={loading}>{loading ? 'Loading' : 'Refresh'}</button>
       </div>
       <div className="siteview">
-        {error && <div className="error">{error}</div>}
-        {!info && !error && <div className="empty">Loading</div>}
+        {(error ?? storageError) && <div className="error">{error ?? storageError}</div>}
+        {!info && !error && !storageError && <div className="empty">Loading</div>}
         {info && (
           <>
             <Section title="Page">

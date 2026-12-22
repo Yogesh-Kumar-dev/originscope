@@ -9,7 +9,6 @@ import { onCookiesChanged } from '../../src/panel/api';
 import { useCookies } from '../../src/panel/stores/cookies';
 import { IdbView } from '../../src/panel/components/IdbView';
 import { useIdb } from '../../src/panel/stores/idb';
-import { Detail } from '../../src/panel/components/Detail';
 import { SiteView } from '../../src/panel/components/SiteView';
 import { useSite } from '../../src/panel/stores/site';
 import { Nav } from '../../src/panel/components/Nav';
@@ -71,7 +70,6 @@ export function App() {
               <div className="tablewrap">
                 {status === 'error' ? <div className="error">{error}</div> : <StorageTable />}
               </div>
-              <Detail />
             </div>
           </>
         )}

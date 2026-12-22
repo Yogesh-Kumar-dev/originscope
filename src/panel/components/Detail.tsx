@@ -1,22 +1,20 @@
-import { formatBytes, prettyValue } from '../lib/classify';
-import { useAreaRows } from '../stores/selectors';
-import { useUi } from '../stores/ui';
+import type { ReactNode } from 'react';
+import { copyBack } from '../stores/clipboard';
 
-export function Detail() {
-  const area = useUi((s) => s.area);
-  const selectedKey = useUi((s) => s.selectedKey);
-  const rows = useAreaRows()[area];
-  const row = rows.find((r) => r.key === selectedKey);
-  if (!row) return <aside className="detail"><div className="empty">Select an entry to see its value.</div></aside>;
+/** The open row's value and actions, shown under the row itself. */
+export function Detail({ cols, meta, text, copy = text, children }: { cols: number; meta: ReactNode; text: string; copy?: string; children: ReactNode }) {
   return (
-    <aside className="detail">
-      <h3>{row.key}</h3>
-      <div className="actions left">
-        <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key: row.key })}>Edit</button>
-        <button className="btn danger" onClick={() => useUi.getState().openDialog({ kind: 'delete', key: row.key })}>Delete</button>
-      </div>
-      <div className="meta">{row.type} · {formatBytes(row.size)}</div>
-      <pre>{prettyValue(row.value, row.type)}</pre>
-    </aside>
+    <tr className="expand">
+      <td colSpan={cols}>
+        <div className="meta">{meta}</div>
+        <div className="expand-body">
+          <pre>{text}</pre>
+          <div className="expand-actions">
+            <button className="btn" onClick={() => void copyBack(copy)}>Copy</button>
+            {children}
+          </div>
+        </div>
+      </td>
+    </tr>
   );
 }

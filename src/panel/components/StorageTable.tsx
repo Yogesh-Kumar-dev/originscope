@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { createColumnHelper, createSortedRowModel, rowSortingFeature, sortFn_alphanumeric, sortFn_basic, tableFeatures, useTable } from '@tanstack/react-table';
 import type { KvRow } from '../../shared/types';
-import { formatBytes } from '../lib/classify';
+import { formatBytes, prettyValue } from '../lib/classify';
 import { useAreaRows } from '../stores/selectors';
 import { useUi } from '../stores/ui';
+import { Detail } from './Detail';
 
 // Features and columns live at module scope so their identity is stable.
 const features = tableFeatures({
@@ -56,21 +57,33 @@ export function StorageTable() {
         ))}
       </thead>
       <tbody>
-        {table.getRowModel().rows.map((row) => (
-          <tr key={row.id} aria-selected={row.original.key === selectedKey} onClick={() => select(row.original.key)}>
-            {row.getAllCells().map((cell) => (
-              <td key={cell.id}>
-                {cell.column.id === 'type' ? (
-                  <span className="tag">{cell.getValue() as string}</span>
-                ) : cell.column.id === 'size' ? (
-                  formatBytes(cell.getValue() as number)
-                ) : (
-                  (cell.getValue() as string)
-                )}
-              </td>
-            ))}
-          </tr>
-        ))}
+        {table.getRowModel().rows.map((row) => {
+          const { key, value, type, size } = row.original;
+          const open = key === selectedKey;
+          return (
+            <Fragment key={row.id}>
+              <tr aria-selected={open} onClick={() => select(open ? null : key)}>
+                {row.getAllCells().map((cell) => (
+                  <td key={cell.id}>
+                    {cell.column.id === 'type' ? (
+                      <span className="tag">{cell.getValue() as string}</span>
+                    ) : cell.column.id === 'size' ? (
+                      formatBytes(cell.getValue() as number)
+                    ) : (
+                      (cell.getValue() as string)
+                    )}
+                  </td>
+                ))}
+              </tr>
+              {open && (
+                <Detail cols={columns.length} meta={`${type} · ${formatBytes(size)}`} text={prettyValue(value, type)} copy={value}>
+                  <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key })}>Edit</button>
+                  <button className="btn danger" onClick={() => useUi.getState().openDialog({ kind: 'delete', key })}>Delete</button>
+                </Detail>
+              )}
+            </Fragment>
+          );
+        })}
       </tbody>
     </table>
   );

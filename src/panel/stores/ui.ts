@@ -42,7 +42,7 @@ type UiState = {
 
 let toastId = 0;
 export const useUi = create<UiState>()((set) => ({
-  view: 'kv',
+  view: 'site',
   setView: (view) => set({ view, selectedKey: null }),
   dialog: null,
   toast: null,
