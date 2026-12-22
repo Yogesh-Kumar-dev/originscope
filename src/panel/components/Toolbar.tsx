@@ -32,6 +32,7 @@ export function Toolbar() {
       <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key: null })}>Add</button>
       <button className="btn" onClick={exportWebStorage}>Export</button>
       <button className="btn" onClick={() => void importWebStorage()}>Import</button>
+      <button className="btn danger" disabled={count === 0} onClick={() => useUi.getState().openDialog({ kind: 'kv-clear' })}>Clear all</button>
       <button className="btn" onClick={() => void refresh()} disabled={loading}>
         {loading ? 'Loading' : 'Refresh'}
       </button>

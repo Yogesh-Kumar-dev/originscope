@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { deleteEntry, saveEntry } from '../stores/actions';
+import { clearEntries, deleteEntry, saveEntry } from '../stores/actions';
 import { useAreaRows } from '../stores/selectors';
 import { useUi } from '../stores/ui';
 import { prettyValue } from '../lib/classify';
@@ -16,6 +16,8 @@ export function Dialogs() {
   switch (dialog.kind) {
     case 'edit': return <EditModal editKey={dialog.key} />;
     case 'delete': return <ConfirmDelete keyName={dialog.key} />;
+    case 'kv-clear': return <KvClearConfirm />;
+    case 'cookie-clear': return <CookieClearConfirm />;
     case 'idb-edit': return <IdbEditModal keyId={dialog.key} />;
     case 'idb-delete': return <IdbConfirm mode="delete" keyId={dialog.key} />;
     case 'idb-clear': return <IdbConfirm mode="clear" />;
@@ -269,6 +271,40 @@ function CookieConfirm({ id }: { id: string }) {
         <button className="btn danger" autoFocus onClick={() => { if (cookie) void useCookies.getState().remove(cookie); close(); }}>Delete</button>
       </div>
     </Shell>
+  );
+}
+
+function ClearConfirm({ title, onConfirm, children }: { title: string; onConfirm: () => void; children: React.ReactNode }) {
+  const close = () => useUi.getState().openDialog(null);
+  return (
+    <Shell title={title} onClose={close}>
+      <p>{children}</p>
+      <div className="actions">
+        <button className="btn" onClick={close}>Cancel</button>
+        <button className="btn danger" autoFocus onClick={() => { onConfirm(); close(); }}>Clear all</button>
+      </div>
+    </Shell>
+  );
+}
+
+function KvClearConfirm() {
+  const area = useUi((s) => s.area);
+  const origin = useUi((s) => s.origin);
+  const count = useAreaRows()[area].length;
+  return (
+    <ClearConfirm title={`Clear ${area} storage?`} onConfirm={() => void clearEntries()}>
+      Delete <strong>all {count} entries</strong> for <code>{origin}</code>, including any hidden by the filter. You can undo right after.
+    </ClearConfirm>
+  );
+}
+
+function CookieClearConfirm() {
+  const count = useCookies((s) => s.cookies.length);
+  return (
+    <ClearConfirm title="Clear cookies?" onConfirm={() => void useCookies.getState().clear()}>
+      Delete <strong>all {count} cookies</strong> this page would send, including any hidden by the filter.
+      Cookies shared with other subdomains are deleted too. You can undo right after.
+    </ClearConfirm>
   );
 }
 

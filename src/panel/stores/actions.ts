@@ -1,7 +1,7 @@
 // Mutations. Each one writes to the page, refreshes, and offers an undo toast.
 
 import type { Area } from '../../shared/types';
-import { kvRemove, kvSet } from '../api';
+import { kvClear, kvRemove, kvSet } from '../api';
 import { useStorage } from './storage';
 import { useUi } from './ui';
 
@@ -60,6 +60,21 @@ export function deleteEntry(key: string) {
         before === undefined
           ? undefined
           : () => guarded(() => kvSet(frameId, area, key, before)),
+    });
+  });
+}
+
+export function clearEntries() {
+  return guarded(async () => {
+    const { frameId, area } = target();
+    const before = await kvClear(frameId, area);
+    useUi.getState().select(null);
+    useUi.getState().showToast({
+      message: `Cleared ${area} storage (${before.length})`,
+      undo: () =>
+        guarded(async () => {
+          for (const [k, v] of before) await kvSet(frameId, area, k, v);
+        }),
     });
   });
 }

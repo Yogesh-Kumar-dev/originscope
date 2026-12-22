@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo } from 'react';
-import { byteSize, formatBytes } from '../lib/classify';
+import { byteSize, classify, formatBytes, prettyValue } from '../lib/classify';
 import { exportCookies, importCookies } from '../stores/io';
 import { cookieId, useCookies } from '../stores/cookies';
 import { useUi } from '../stores/ui';
@@ -29,6 +29,7 @@ export function CookiesView() {
         <button className="btn" disabled={!url} onClick={() => useUi.getState().openDialog({ kind: 'cookie-edit', id: null })}>Add</button>
         <button className="btn" disabled={!url || cookies.length === 0} onClick={exportCookies}>Export</button>
         <button className="btn" disabled={!url} onClick={() => void importCookies()}>Import</button>
+        <button className="btn danger" disabled={cookies.length === 0} onClick={() => useUi.getState().openDialog({ kind: 'cookie-clear' })}>Clear all</button>
         <button className="btn" disabled={loading} onClick={() => void useCookies.getState().load()}>{loading ? 'Loading' : 'Refresh'}</button>
       </div>
       <div className="body">
@@ -55,7 +56,7 @@ export function CookiesView() {
                           <td>{[c.httpOnly && 'HttpOnly', c.secure && 'Secure', c.sameSite !== 'unspecified' && `SameSite=${c.sameSite}`].filter(Boolean).join(' ')}</td>
                         </tr>
                         {open && (
-                          <Detail cols={7} text={c.value} meta={<>
+                          <Detail cols={7} text={prettyValue(c.value, classify(c.value))} copy={c.value} meta={<>
                             {c.domain}{c.path} · {fmtExpiry(c)} · {c.hostOnly ? 'host-only' : 'domain cookie'}{c.httpOnly ? ' · HttpOnly' : ''}{c.secure ? ' · Secure' : ''} · SameSite={c.sameSite}
                             {c.partitionKey ? ' · partitioned' : ''}
                           </>}>

@@ -9,6 +9,8 @@ export type ImportPlan = { title: string; lines: string[]; run: () => Promise<vo
 export type Dialog =
   | { kind: 'edit'; key: string | null } // null key = add
   | { kind: 'delete'; key: string }
+  | { kind: 'kv-clear' }
+  | { kind: 'cookie-clear' }
   | { kind: 'idb-edit'; key: string | null } // key = JSON of the tagged key; null = add
   | { kind: 'idb-delete'; key: string }
   | { kind: 'idb-clear' }

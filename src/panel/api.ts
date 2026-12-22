@@ -3,7 +3,7 @@
 
 import type { Area, FrameStorage, IdbDatabase, IdbRecord, SiteInfo, Tagged } from '../shared/types';
 import { idbCall } from './page-idb';
-import { readStorage, removeItem, setItem, siteInfo } from './page-fns';
+import { clearArea, readStorage, removeItem, setItem, siteInfo } from './page-fns';
 
 export const inspectedTabId = chrome.devtools.inspectedWindow.tabId;
 
@@ -31,7 +31,7 @@ export async function readSiteInfo(frameId: number): Promise<SiteInfo> {
 
 type Result = { ok: true } | { ok: false; error: string };
 
-async function runInFrame(frameId: number, func: (...a: any[]) => Result, args: unknown[]): Promise<void> {
+async function runInFrame<T extends Result>(frameId: number, func: (...a: any[]) => T, args: unknown[]) {
   const [res] = await chrome.scripting.executeScript({
     target: { tabId: inspectedTabId, frameIds: [frameId] },
     func,
@@ -40,13 +40,19 @@ async function runInFrame(frameId: number, func: (...a: any[]) => Result, args: 
   const r = res?.result as Result | undefined;
   if (!r) throw new Error('The frame did not respond.');
   if (!r.ok) throw new Error(r.error);
+  return r as Extract<T, { ok: true }>;
 }
 
-export const kvSet = (frameId: number, area: Area, key: string, value: string) =>
-  runInFrame(frameId, setItem, [area, key, value]);
+export const kvSet = async (frameId: number, area: Area, key: string, value: string) => {
+  await runInFrame(frameId, setItem, [area, key, value]);
+};
 
-export const kvRemove = (frameId: number, area: Area, key: string) =>
-  runInFrame(frameId, removeItem, [area, key]);
+export const kvRemove = async (frameId: number, area: Area, key: string) => {
+  await runInFrame(frameId, removeItem, [area, key]);
+};
+
+export const kvClear = async (frameId: number, area: Area) =>
+  (await runInFrame(frameId, clearArea, [area])).entries;
 
 async function idb<T>(frameId: number, req: Record<string, unknown>): Promise<T> {
   const [res] = await chrome.scripting.executeScript({

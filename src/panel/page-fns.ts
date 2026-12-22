@@ -43,6 +43,18 @@ export function removeItem(area: 'local' | 'session', key: string) {
   }
 }
 
+/** Empties one area and returns what was in it, read at the moment of clearing, for undo. */
+export function clearArea(area: 'local' | 'session') {
+  try {
+    const s = area === 'local' ? localStorage : sessionStorage;
+    const entries = Object.keys(s).map((k): [string, string] => [k, s.getItem(k) ?? '']);
+    s.clear();
+    return { ok: true as const, entries };
+  } catch (e) {
+    return { ok: false as const, error: String(e) };
+  }
+}
+
 /** Facts about the page and what it stores beyond web storage. Every probe is guarded:
  *  a sandboxed frame or an old browser fails one field, not the whole call. */
 export async function siteInfo() {

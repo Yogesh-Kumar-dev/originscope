@@ -30,6 +30,7 @@ type State = {
   select: (id: string | null) => void;
   save: (oldCookie: Cookie | null, draft: CookieDraft) => Promise<void>;
   remove: (c: Cookie) => Promise<void>;
+  clear: () => Promise<void>;
 };
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -99,5 +100,24 @@ export const useCookies = create<State>()((set, get) => ({
         },
       });
     } catch (e) { toast(msg(e), { error: true }); }
+  },
+
+  // A cookie Chrome refuses to remove does not stop the rest; undo restores only what went.
+  clear: async () => {
+    const all = get().cookies;
+    const results = await Promise.allSettled(all.map(cookieRemove));
+    const gone = all.filter((_, i) => results[i]!.status === 'fulfilled');
+    set({ selectedId: null });
+    await get().load();
+    const failed = all.length - gone.length;
+    toast(failed ? `Deleted ${gone.length} of ${all.length} cookies` : `Deleted ${gone.length} cookies`, {
+      error: failed > 0,
+      undo: async () => {
+        const back = await Promise.allSettled(gone.map((c) => cookieSet(draftOf(c))));
+        await get().load();
+        const lost = back.filter((r) => r.status === 'rejected').length;
+        if (lost) toast(`Could not restore ${lost} of ${gone.length} cookies`, { error: true });
+      },
+    });
   },
 }));

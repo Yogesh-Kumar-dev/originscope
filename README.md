@@ -19,12 +19,14 @@ The views are tabs on a left rail. In each table, click a row to open its value 
 - **Web storage**: browse localStorage and sessionStorage per origin, including iframes. Sort, filter,
   see the detected type (string, JSON, array, number, boolean, JWT) and size, add, edit, rename, delete.
   Edits happen in a modal with JSON validation; deletes ask first and offer undo.
+  JWTs are shown decoded, with their expiry (the signature is not verified). **Clear all** empties an area.
 - **IndexedDB**: databases, object stores, key paths and indexes. Records are paged and shown as
   *tagged JSON* so values JSON cannot express stay visible and editable: `Date`, `Map`, `Set`, `RegExp`,
   `BigInt`, `NaN`, `-0`, typed arrays, `Blob`/`File` (up to 1 MB), and cyclic or shared objects.
   Add with a String, Number or Auto-increment key, edit, delete with undo, clear a store.
 - **Cookies**: every cookie the page would send, `HttpOnly` ones included. Edit value, domain, path,
   expiry, `Secure`, `HttpOnly` and `SameSite`. The table updates when cookies change.
+  **Clear all** deletes every cookie listed, with undo.
 - **Live updates** (opt-in): the tables follow the page as it writes to storage.
 - **Clipboard history** (opt-in): the last 50 things the page copied or cut, kept in memory only.
 - **Import and export** as JSON for each view, with a preview of what will change before anything is written.
