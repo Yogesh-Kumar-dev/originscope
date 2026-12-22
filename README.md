@@ -13,6 +13,9 @@ read as much as used: the code is small, typed and commented where the browser f
 
 ## Features
 
+The views are tabs on a left rail. In each table, click a row to open its value and actions under it.
+
+- **Site info**: the tab the panel opens on. Page facts, storage quota, what is stored, service workers and caches.
 - **Web storage**: browse localStorage and sessionStorage per origin, including iframes. Sort, filter,
   see the detected type (string, JSON, array, number, boolean, JWT) and size, add, edit, rename, delete.
   Edits happen in a modal with JSON validation; deletes ask first and offer undo.
@@ -32,6 +35,8 @@ read as much as used: the code is small, typed and commented where the browser f
 | ![IndexedDB](docs/screenshots/indexeddb.png) | ![Cookies](docs/screenshots/cookies.png) |
 | **Edit modal** | **Clipboard history** |
 | ![Edit modal](docs/screenshots/edit-modal.png) | ![Clipboard history](docs/screenshots/clipboard.png) |
+| **Site info** | **Light theme** |
+| ![Site info](docs/screenshots/site-info.png) | ![Light theme](docs/screenshots/light-theme.png) |
 
 ## Install (from source)
 
