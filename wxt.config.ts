@@ -7,8 +7,9 @@ export default defineConfig({
   webExt: { disabled: true },
   manifest: {
     name: 'OriginScope',
+    minimum_chrome_version: '116', // chrome.runtime.getContexts, used by the popup
     description:
-      "View and manage a site's localStorage, sessionStorage, IndexedDB and cookies from a DevTools panel.",
+      "View and manage a site's localStorage, sessionStorage, IndexedDB and cookies, in DevTools or its own window.",
     permissions: ['scripting', 'cookies'],
     // chrome.scripting (and later chrome.cookies) cannot touch a page without host
     // access; the spike confirmed it. Later hardening: optional per-site grants.
