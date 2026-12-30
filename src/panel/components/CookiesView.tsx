@@ -4,9 +4,17 @@ import { exportCookies, importCookies } from '../stores/io';
 import { cookieId, useCookies } from '../stores/cookies';
 import { useUi } from '../stores/ui';
 import { Detail } from './Detail';
+import { Tag } from './Tag';
 
 const fmtExpiry = (c: { session: boolean; expirationDate?: number }) =>
   c.session || c.expirationDate === undefined ? 'Session' : new Date(c.expirationDate * 1000).toISOString().replace('T', ' ').slice(0, 16);
+
+// SameSite=None is the permissive setting, so it gets the warning colour.
+const SAME_SITE = {
+  strict: { label: 'Strict', tone: 'purple' },
+  lax: { label: 'Lax', tone: 'purple' },
+  no_restriction: { label: 'None', tone: 'orange' },
+} as const;
 
 export function CookiesView() {
   const origin = useUi((s) => s.origin);
@@ -53,7 +61,11 @@ export function CookiesView() {
                           <td>{c.path}</td>
                           <td>{fmtExpiry(c)}</td>
                           <td>{formatBytes(byteSize(c.name + c.value))}</td>
-                          <td>{[c.httpOnly && 'HttpOnly', c.secure && 'Secure', c.sameSite !== 'unspecified' && `SameSite=${c.sameSite}`].filter(Boolean).join(' ')}</td>
+                          <td>
+                            {c.httpOnly && <Tag tone="green">HttpOnly</Tag>}
+                            {c.secure && <Tag tone="blue">Secure</Tag>}
+                            {c.sameSite !== 'unspecified' && <Tag tone={SAME_SITE[c.sameSite].tone} title={`SameSite=${c.sameSite}`}>{SAME_SITE[c.sameSite].label}</Tag>}
+                          </td>
                         </tr>
                         {open && (
                           <Detail cols={7} text={prettyValue(c.value, classify(c.value))} copy={c.value} meta={<>

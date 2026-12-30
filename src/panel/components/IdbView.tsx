@@ -1,9 +1,10 @@
 import { Fragment, useEffect } from 'react';
-import { brief, idOf, pretty } from '../lib/tagged';
+import { brief, idOf, pretty, typeOf } from '../lib/tagged';
 import { exportIdb, importIdb } from '../stores/io';
 import { PAGE_SIZE, useIdb } from '../stores/idb';
 import { useUi } from '../stores/ui';
 import { Detail } from './Detail';
+import { TypeTag } from './Tag';
 
 export function IdbView() {
   const origin = useUi((s) => s.origin);
@@ -59,7 +60,7 @@ export function IdbView() {
             : records.length === 0 ? <div className="empty">This store is empty.</div>
             : (
               <table className="idb-table">
-                <thead><tr><th>Key</th><th>Value</th></tr></thead>
+                <thead><tr><th>Key</th><th>Value</th><th>Type</th></tr></thead>
                 <tbody>
                   {records.map((r) => {
                     const id = idOf(r.key);
@@ -69,9 +70,10 @@ export function IdbView() {
                         <tr aria-selected={open} onClick={() => useIdb.getState().selectRecord(open ? null : id)}>
                           <td>{brief(r.key)}{r.readOnly ? ' 🔒' : ''}</td>
                           <td>{JSON.stringify(r.value)}</td>
+                          <td><TypeTag type={typeOf(r.value)} /></td>
                         </tr>
                         {open && (
-                          <Detail cols={2} text={pretty(r.value)}
+                          <Detail cols={3} text={pretty(r.value)}
                             meta={r.readOnly ? 'Read-only: it holds a value that cannot be written back faithfully (a Blob over 1 MB or a function).' : brief(r.key)}>
                             <button className="btn" disabled={r.readOnly} onClick={() => useUi.getState().openDialog({ kind: 'idb-edit', key: id })}>Edit</button>
                             <button className="btn danger" onClick={() => useUi.getState().openDialog({ kind: 'idb-delete', key: id })}>Delete</button>

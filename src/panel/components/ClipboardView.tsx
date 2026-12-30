@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { useClipboard } from '../stores/clipboard';
 import { Detail } from './Detail';
+import { Tag } from './Tag';
 
 const when = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -51,7 +52,7 @@ export function ClipboardView() {
                       <tr aria-selected={open} onClick={() => useClipboard.getState().select(open ? null : i.id)}>
                         <td>{when(i.time)}</td>
                         <td>{oneLine(i.text)}</td>
-                        <td>{i.source === 'api' ? 'button' : i.source}</td>
+                        <td>{i.source === 'api' ? <Tag tone="purple">button</Tag> : <Tag tone={i.source === 'cut' ? 'orange' : 'blue'}>{i.source}</Tag>}</td>
                       </tr>
                       {open && (
                         <Detail cols={3} text={i.text} meta={`${i.text.length} characters${i.truncated ? ' (cut off at 20,000)' : ''} · ${i.href}`}>
