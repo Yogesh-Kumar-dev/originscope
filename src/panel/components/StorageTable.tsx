@@ -5,6 +5,7 @@ import { formatBytes, prettyValue } from '../lib/classify';
 import { useAreaRows } from '../stores/selectors';
 import { useUi } from '../stores/ui';
 import { Detail } from './Detail';
+import { TypeTag } from './Tag';
 
 // Features and columns live at module scope so their identity is stable.
 const features = tableFeatures({
@@ -66,7 +67,7 @@ export function StorageTable() {
                 {row.getAllCells().map((cell) => (
                   <td key={cell.id}>
                     {cell.column.id === 'type' ? (
-                      <span className="tag">{cell.getValue() as string}</span>
+                      <TypeTag type={cell.getValue() as string} />
                     ) : cell.column.id === 'size' ? (
                       formatBytes(cell.getValue() as number)
                     ) : (
@@ -76,7 +77,7 @@ export function StorageTable() {
                 ))}
               </tr>
               {open && (
-                <Detail cols={columns.length} meta={`${type} · ${formatBytes(size)}`} text={prettyValue(value, type)} copy={value}>
+                <Detail cols={columns.length} meta={<><TypeTag type={type} /> {formatBytes(size)}</>} text={prettyValue(value, type)} copy={value}>
                   <button className="btn" onClick={() => useUi.getState().openDialog({ kind: 'edit', key })}>Edit</button>
                   <button className="btn danger" onClick={() => useUi.getState().openDialog({ kind: 'delete', key })}>Delete</button>
                 </Detail>

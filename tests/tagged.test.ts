@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brief, idOf, pretty } from '../src/panel/lib/tagged';
+import { brief, idOf, pretty, typeOf } from '../src/panel/lib/tagged';
 
 describe('tagged helpers', () => {
   it('shows strings and numbers plainly', () => {
@@ -21,4 +21,13 @@ describe('tagged helpers', () => {
     expect(idOf(1)).not.toBe(idOf('1')); // number 1 and string "1" are different IndexedDB keys
   });
   it('pretty-prints with two spaces', () => expect(pretty({ a: 1 })).toBe('{\n  "a": 1\n}'));
+});
+
+describe('typeOf', () => {
+  it.each([
+    ['hi', 'string'], [1, 'number'], [true, 'boolean'], [null, 'null'], [[1], 'array'], [{ a: 1 }, 'object'],
+    [{ $type: 'Object', v: { $type: 'mine' } }, 'object'],
+    [{ $type: 'Date', v: 'x' }, 'Date'],
+    [{ $type: 'TypedArray', kind: 'Uint8Array', v: '' }, 'Uint8Array'],
+  ])('%j is %s', (value, type) => expect(typeOf(value)).toBe(type));
 });
