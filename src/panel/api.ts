@@ -2,10 +2,10 @@
 // and never touches chrome.scripting directly, so the calls stay in one place.
 
 import type { Area, FrameStorage, IdbDatabase, IdbRecord, SiteInfo, Tagged } from '../shared/types';
+import { inspectedTabId } from './lib/host';
+import { isSection, type Section } from './lib/launch';
 import { idbCall } from './page-idb';
 import { clearArea, readStorage, removeItem, setItem, siteInfo } from './page-fns';
-
-export const inspectedTabId = chrome.devtools.inspectedWindow.tabId;
 
 /** Read local and session storage from every frame of the inspected tab. */
 export async function readAllFrames(tabId = inspectedTabId): Promise<FrameStorage[]> {
@@ -166,6 +166,17 @@ export function onLiveChange(token: string, cb: (kind: 'storage' | 'idb') => voi
     if (sender.id !== chrome.runtime.id || sender.tab?.id !== inspectedTabId) return;
     if (msg?.type !== 'originscope:change' || msg.token !== token) return;
     cb(msg.kind === 'idb' ? 'idb' : 'storage');
+  };
+  chrome.runtime.onMessage.addListener(h);
+  return () => chrome.runtime.onMessage.removeListener(h);
+}
+
+/** Fires when the popup asks an already open full view to change section. */
+export function onShowSection(cb: (s: Section) => void): () => void {
+  const h = (msg: any, sender: chrome.runtime.MessageSender) => {
+    // Only the popup may do this; a script in a web page reports that page's address here.
+    if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('/popup.html')) return;
+    if (msg?.type === 'originscope:show' && msg.tabId === inspectedTabId && isSection(msg.section)) cb(msg.section);
   };
   chrome.runtime.onMessage.addListener(h);
   return () => chrome.runtime.onMessage.removeListener(h);

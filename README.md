@@ -2,7 +2,7 @@
 
 A Chrome DevTools panel to view, edit, import and export a site's **localStorage**,
 **sessionStorage**, **IndexedDB** and **cookies**, with an opt-in **clipboard history**.
-Open DevTools on any page and pick the **OriginScope** tab.
+Open DevTools on any page and pick the **OriginScope** tab, or click the toolbar icon to open it in its own window or tab.
 
 It started as a learning project about how Chrome extensions are built, and it is meant to be
 read as much as used: the code is small, typed and commented where the browser forces odd choices.
@@ -15,6 +15,8 @@ read as much as used: the code is small, typed and commented where the browser f
 
 The views are tabs on a left rail. In each table, click a row to open its value and actions under it.
 
+- **Toolbar popup**: click the icon to see how much the page stores, then open a section in a separate window
+  or a browser tab. It is the same app as the DevTools panel, tied to the tab you opened it from.
 - **Site info**: the tab the panel opens on. Page facts, storage quota, what is stored, service workers and caches.
 - **Web storage**: browse localStorage and sessionStorage per origin, including iframes. Sort, filter,
   see the detected type (string, JSON, array, number, boolean, JWT) and size, add, edit, rename, delete.
@@ -30,7 +32,7 @@ The views are tabs on a left rail. In each table, click a row to open its value 
 - **Live updates** (opt-in): the tables follow the page as it writes to storage.
 - **Clipboard history** (opt-in): the last 50 things the page copied or cut, kept in memory only.
 - **Import and export** as JSON for each view, with a preview of what will change before anything is written.
-- Follows the DevTools light or dark theme. Undo and redo (Ctrl or Cmd+Z) work inside the edit fields.
+- Follows the DevTools light or dark theme, or the system's outside DevTools. Undo and redo (Ctrl or Cmd+Z) work inside the edit fields.
 
 | IndexedDB | Cookies |
 | --- | --- |
@@ -51,7 +53,9 @@ pnpm build
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Choose **Load unpacked** and select `.output/chrome-mv3`.
-3. Open DevTools (F12) on any page and pick the **OriginScope** tab.
+3. Open DevTools (F12) on any page and pick the **OriginScope** tab, or click the toolbar icon.
+
+Needs Chrome 116 or newer.
 
 It is not on the Chrome Web Store. For development, `pnpm dev` rebuilds on every change; load
 `.output/chrome-mv3-dev` once and reload the panel after edits.
@@ -65,14 +69,14 @@ It is not on the Chrome Web Store. For development, `pnpm dev` rebuilds on every
 | `devtools_page` | To add the panel. |
 
 Nothing leaves your device: there are no network calls, no analytics and no remote code. The extension
-only runs code in a page while its DevTools panel is open. (Live updates and clipboard history leave small
-wrappers in the page until it reloads; with the panel closed they do nothing.)
+only runs code in a page while its panel, window or tab is open, and once when you click the toolbar icon, to count entries. (Live updates and clipboard history leave small
+wrappers in the page until it reloads; with OriginScope closed they do nothing.)
 
 - **Exports can contain tokens and personal data.** Treat the files like passwords.
 - **Live updates** work by wrapping the page's own `Storage` and IndexedDB write methods. The originals
   always run unchanged. It is off by default.
 - **Clipboard history** records text the *page* copies or cuts. It never reads your system clipboard, skips
-  password fields, and is forgotten when you stop it or close DevTools. It is off by default.
+  password fields, and is forgotten when you stop it or close OriginScope. It is off by default.
 - Anything a page tells the panel (change hints, clipboard text) is treated as untrusted: the panel checks
   who sent it, re-reads data through its own calls, and shows text as plain text.
 
@@ -81,6 +85,7 @@ wrappers in the page until it reloads; with the panel closed they do nothing.)
 - Live updates miss direct property assignment (`localStorage.foo = 'x'`) and iframes created after it was turned on.
 - IndexedDB records holding a `Blob` over 1 MB are read-only here; they are left out of exports.
 - Paging uses an offset, so very deep pages of very large stores are slow.
+- With the DevTools panel and the full view open on the same page, use Live updates and clipboard history in one of them: the page reports to the last one that turned them on.
 - Chrome only. Firefox is not supported.
 
 ## How it works
@@ -92,8 +97,11 @@ Cookies come from `chrome.cookies` directly. There is no background service work
 
 ```
 entrypoints/devtools   registers the panel
-entrypoints/panel      the React app
-src/panel/api.ts       the only module that talks to chrome.*
+entrypoints/panel      the React app, in DevTools or its own window or tab
+entrypoints/popup      the toolbar popup
+assets/icon.svg        source of the PNGs in public/icon
+src/panel/api.ts       storage, cookie and messaging calls to chrome.*
+src/panel/lib/host.ts  where the panel runs: inspected tab, theme, navigation
 src/panel/page-*.ts    functions injected into the inspected page
 src/panel/stores/      Zustand state and actions
 src/panel/components/  views and dialogs

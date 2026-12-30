@@ -18,7 +18,7 @@ export function ClipboardView() {
             <h3>Record what this page copies</h3>
             <p>While this panel is open, OriginScope notes text that you copy or cut on the inspected page and keeps the last 50 entries here.</p>
             <ul>
-              <li>It stays in memory. Nothing is saved to disk or sent anywhere, and it disappears when you turn this off or close DevTools.</li>
+              <li>It stays in memory. Nothing is saved to disk or sent anywhere, and it disappears when you turn this off or close OriginScope.</li>
               <li>Text copied in other apps is never read. This needs no clipboard permission.</li>
               <li>Password fields are skipped. Other sensitive text you copy on the page will be recorded, so turn it off when you are done.</li>
             </ul>

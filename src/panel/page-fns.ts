@@ -55,6 +55,20 @@ export function clearArea(area: 'local' | 'session') {
   }
 }
 
+/** How much the page stores, for the toolbar popup. null = could not be read. */
+export async function countEntries() {
+  const count = (get: () => Storage) => { try { return get().length; } catch { return null; } };
+  let databases: number | null = null;
+  try { databases = (await indexedDB.databases()).length; } catch { /* blocked in this frame */ }
+  return {
+    origin: location.origin,
+    href: location.href,
+    local: count(() => localStorage),
+    session: count(() => sessionStorage),
+    databases,
+  };
+}
+
 /** Facts about the page and what it stores beyond web storage. Every probe is guarded:
  *  a sandboxed frame or an old browser fails one field, not the whole call. */
 export async function siteInfo() {
