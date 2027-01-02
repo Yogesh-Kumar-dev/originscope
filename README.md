@@ -1,5 +1,7 @@
 # OriginScope
 
+**[Website and live demo](https://yogesh-kumar-dev.github.io/originscope/)**
+
 A Chrome DevTools panel to view, edit, import and export a site's **localStorage**,
 **sessionStorage**, **IndexedDB** and **cookies**, with an opt-in **clipboard history**.
 Open DevTools on any page and pick the **OriginScope** tab, or click the toolbar icon to open it in its own window or tab.
@@ -42,9 +44,12 @@ The views are tabs on a left rail. In each table, click a row to open its value 
 | **Site info** | **Light theme** |
 | ![Site info](docs/screenshots/site-info.png) | ![Light theme](docs/screenshots/light-theme.png) |
 
-## Install (from source)
+## Install
 
-Requires Node.js 22 or newer and [pnpm](https://pnpm.io/installation).
+Download [originscope-chrome.zip](https://github.com/Yogesh-Kumar-dev/originscope/releases/latest/download/originscope-chrome.zip),
+extract it to a folder you will keep, then follow the steps below and select that folder.
+
+To build it yourself instead, you need Node.js 22 or newer and [pnpm](https://pnpm.io/installation).
 
 ```bash
 pnpm install
@@ -52,7 +57,7 @@ pnpm build
 ```
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and select `.output/chrome-mv3`.
+2. Choose **Load unpacked** and select the extracted folder, or `.output/chrome-mv3` if you built it.
 3. Open DevTools (F12) on any page and pick the **OriginScope** tab, or click the toolbar icon.
 
 Needs Chrome 116 or newer.
@@ -106,6 +111,7 @@ src/panel/page-*.ts    functions injected into the inspected page
 src/panel/stores/      Zustand state and actions
 src/panel/components/  views and dialogs
 tests/                 Vitest
+docs/                  the website (GitHub Pages serves this folder) and screenshots
 ```
 
 Built with [WXT](https://wxt.dev), React, TypeScript, Zustand and TanStack Table.

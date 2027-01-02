@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OriginScope: see and edit everything a site stores</title>
+<meta name="description" content="A Chrome DevTools panel to view, edit, import and export a site's localStorage, sessionStorage, IndexedDB and cookies. Free and open source.">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="OriginScope">
+<meta property="og:description" content="See and edit everything a site stores in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yogesh-kumar-dev.github.io/originscope/">
+<meta property="og:image" content="https://yogesh-kumar-dev.github.io/originscope/screenshots/web-storage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yogesh-kumar-dev.github.io/originscope/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head wrap">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28">OriginScope</a>
+  <nav aria-label="Page">
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/Yogesh-Kumar-dev/originscope">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <h1>See and edit everything a site stores in your browser.</h1>
+    <p class="lead">OriginScope is a Chrome DevTools panel for localStorage, sessionStorage, IndexedDB and cookies. Browse it, change it, export it, and undo a delete you didn't mean.</p>
+    <p class="cta">
+      <a class="button primary" href="https://github.com/Yogesh-Kumar-dev/originscope/releases/latest/download/originscope-chrome.zip">Download for Chrome</a>
+      <a class="button" href="https://github.com/Yogesh-Kumar-dev/originscope">View source</a>
+    </p>
+    <p class="fine">Free, MIT licensed, for Chrome 116 or newer. You load it by hand, which takes <a href="#install">five steps</a>.</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="demo-title">
+    <div class="demo-head">
+      <h2 id="demo-title">Try the panel</h2>
+      <p>Sample data from a made-up shop. Click a row to open it.</p>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <div class="rail" id="rail" role="group" aria-label="Storage type"></div>
+      <div class="pane">
+        <div class="toolbar">
+          <strong id="count"></strong>
+          <input id="filter" type="search" placeholder="Filter" aria-label="Filter rows">
+        </div>
+        <div class="tablewrap"><table id="table"></table></div>
+        <div class="toast" id="toast"><span role="status" id="toast-text"></span><button type="button" id="undo" hidden>Undo</button></div>
+      </div>
+    </div>
+    <noscript><img class="shot" src="screenshots/web-storage.png" width="1200" height="640" alt="The Local Storage view, with a JSON value opened under its row"></noscript>
+  </section>
+
+  <section class="wrap features" id="features">
+    <article>
+      <div>
+        <h2>Edit without breaking things</h2>
+        <p>Values open in an editor that checks JSON before it saves. Deletes ask first, then offer undo. Imports show what will change before anything is written.</p>
+      </div>
+      <img class="shot" src="screenshots/edit-modal.png" width="1200" height="640" loading="lazy" alt="Edit entry dialog with a key, a JSON value and a Treat as JSON checkbox">
+    </article>
+    <article>
+      <div>
+        <h2>IndexedDB records, in full</h2>
+        <p>Plain JSON loses a <code>Date</code>, <code>Map</code>, <code>Set</code> or <code>BigInt</code>. OriginScope tags those values, so you can read them, edit them and save them back as the same type.</p>
+      </div>
+      <img class="shot" src="screenshots/indexeddb.png" width="1200" height="640" loading="lazy" alt="An IndexedDB order record with its Date and Map values shown as tagged JSON">
+    </article>
+    <article>
+      <div>
+        <h2>The whole site at a glance</h2>
+        <p>The panel opens on a summary: page facts, how much of the storage quota is used, what is stored where, and any service workers and caches.</p>
+      </div>
+      <img class="shot" src="screenshots/site-info.png" width="1200" height="640" loading="lazy" alt="Site info view listing page facts, storage quota and what is stored">
+    </article>
+  </section>
+
+  <section class="wrap" aria-labelledby="more-title">
+    <h2 id="more-title">Also in the panel</h2>
+    <dl class="facts">
+      <div><dt>Cookies</dt><dd>Every cookie the page would send, <code>HttpOnly</code> ones included. Edit the value, domain, path, expiry and flags.</dd></div>
+      <div><dt>JWTs</dt><dd>Shown decoded, with their expiry. The signature is not verified.</dd></div>
+      <div><dt>Import and export</dt><dd>JSON files for each view.</dd></div>
+      <div><dt>Iframes</dt><dd>Web storage is listed per origin, including frames inside the page.</dd></div>
+      <div><dt>Live updates</dt><dd>Tables follow the page as it writes to storage. Off until you turn it on.</dd></div>
+      <div><dt>Clipboard history</dt><dd>The last 50 things the page copied or cut, kept in memory only. Off until you turn it on.</dd></div>
+      <div><dt>Outside DevTools</dt><dd>Click the toolbar icon to open the same app in its own window or tab.</dd></div>
+      <div><dt>Themes</dt><dd>Light or dark, following DevTools or your system.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="privacy">
+    <h2>Your data stays on your device</h2>
+    <p class="text">OriginScope makes no network calls and has no analytics or remote code. It runs in a page only while its panel, window or tab is open, and once when you click the toolbar icon, to count entries.</p>
+    <p class="text">Chrome will still warn that it can “read and change all your data on all websites”. Here is why it asks:</p>
+    <dl class="facts">
+      <div><dt><code>scripting</code> and all sites</dt><dd>Reading a page's storage means running a small function inside that page. Chrome refuses that without access to the site.</dd></div>
+      <div><dt><code>cookies</code></dt><dd>How <code>HttpOnly</code> cookies are read and edited. Page code cannot see them.</dd></div>
+      <div><dt><code>devtools_page</code></dt><dd>Adds the panel to DevTools.</dd></div>
+    </dl>
+    <p class="text">Exported files can contain login tokens and personal data. Treat them like passwords.</p>
+    <p class="text">With live updates or clipboard history on, small wrappers stay in the page until it reloads. Once OriginScope is closed they do nothing.</p>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2>Install</h2>
+    <p class="text">OriginScope is not on the Chrome Web Store, so you load it yourself.</p>
+    <ol class="steps">
+      <li><a href="https://github.com/Yogesh-Kumar-dev/originscope/releases/latest/download/originscope-chrome.zip">Download the zip</a> and extract it to a folder you will keep. Chrome runs the extension from there.</li>
+      <li>Open <code>chrome://extensions</code>.</li>
+      <li>Turn on <strong>Developer mode</strong>.</li>
+      <li>Choose <strong>Load unpacked</strong> and select the folder that contains <code>manifest.json</code>.</li>
+      <li>Open DevTools (F12) on any page and pick the <strong>OriginScope</strong> tab, or click the toolbar icon.</li>
+    </ol>
+    <p class="text">It does not update itself. For a new version, replace the folder's contents and press reload on <code>chrome://extensions</code>.</p>
+    <details>
+      <summary>Build from source</summary>
+      <p>Needs Node.js 22 or newer and <a href="https://pnpm.io/installation">pnpm</a>.</p>
+      <pre tabindex="0"><code>git clone https://github.com/Yogesh-Kumar-dev/originscope.git
+cd originscope
+pnpm install
+pnpm build</code></pre>
+      <p>Then load <code>.output/chrome-mv3</code> as in step 4.</p>
+    </details>
+  </section>
+
+  <section class="wrap" aria-labelledby="limits-title">
+    <h2 id="limits-title">Known limits</h2>
+    <ul class="text">
+      <li>Chrome only. Firefox is not supported.</li>
+      <li>Live updates miss direct assignment, such as <code>localStorage.foo = 'x'</code>, and iframes created after you turn it on.</li>
+      <li>IndexedDB records holding a <code>Blob</code> over 1 MB are read-only and left out of exports.</li>
+      <li>Very deep pages of very large IndexedDB stores are slow.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <span>OriginScope, MIT licensed</span>
+  <a href="https://github.com/Yogesh-Kumar-dev/originscope">Source</a>
+  <a href="https://github.com/Yogesh-Kumar-dev/originscope/issues">Report an issue</a>
+  <a href="https://github.com/Yogesh-Kumar-dev/originscope/blob/main/LICENSE">License</a>
+</footer>
+</body>
+</html>
