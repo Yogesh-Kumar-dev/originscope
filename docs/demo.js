@@ -1,4 +1,4 @@
-// The mini panel on the landing page: made-up data, nothing is stored.
+// The landing page's mini panel and cabinet. The data is made up and nothing is stored.
 // Icons and type colours are copied from src/panel/components/Icon.tsx and Tag.tsx.
 const $ = (id) => document.getElementById(id);
 const pretty = (v) => JSON.stringify(v, null, 2);
@@ -125,3 +125,19 @@ $('undo').onclick = () => {
 };
 render();
 $('panel').hidden = false;
+
+// The hero's cabinet: one drawer open at a time.
+const drawers = [...$('cabinet').querySelectorAll('button')];
+for (const button of drawers) {
+  button.onclick = () => {
+    const opening = button.getAttribute('aria-expanded') === 'false';
+    for (const b of drawers) {
+      const open = opening && b === button;
+      b.setAttribute('aria-expanded', open);
+      $(b.getAttribute('aria-controls')).hidden = !open;
+    }
+  };
+}
+
+// The download starts on its own; show what to do with it.
+$('download').addEventListener('click', () => $('install').scrollIntoView());
